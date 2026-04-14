@@ -62,7 +62,8 @@ function init() {
       angle: Math.random() * Math.PI * 2,
       baseSpeed: data.speed * 0.0001,
       currentSpeed: data.speed * 0.0001,
-      distance: data.distance
+      distance: data.distance,
+      selfRotation: data.selfRotation
     };
     planets.push(planet);
     scene.add(planet);
@@ -104,6 +105,7 @@ function createStarfield() {
 function setupControls() {
   document.getElementById('speed-up').addEventListener('click', () => {
     timeScale *= 1.5;
+    if (timeScale > 100) timeScale = 100;
     updatePlanetSpeeds();
   });
 
@@ -142,14 +144,12 @@ function animate(timestamp) {
   lastTimestamp = timestamp;
 
   if (deltaTime > 0 && deltaTime < 1000) {
+    const safeDeltaTime = Math.min(deltaTime, 50);
     planets.forEach(planet => {
-      updatePlanetPosition(planet, deltaTime);
+      updatePlanetPosition(planet, safeDeltaTime);
+      planet.rotation.y += planet.userData.selfRotation * timeScale * safeDeltaTime * 0.001;
     });
   }
-
-  planets.forEach(planet => {
-    planet.rotation.y += planet.userData.selfRotation * timeScale;
-  });
 
   controls.update();
   renderer.render(scene, camera);
