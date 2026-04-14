@@ -7,6 +7,7 @@ let scene, camera, renderer, controls;
 let planets = [];
 let timeScale = 1;
 let lastTimestamp = 0;
+let simulationTime = 0;
 
 const planetData = [
   { name: '水星', radius: 0.4, distance: 10, color: 0xaaaaaa, speed: 4.15, selfRotation: 0.01 },
@@ -59,10 +60,10 @@ function init() {
 
     const planet = createPlanet(data);
     planet.userData = {
-      angle: Math.random() * Math.PI * 2,
+      initialAngle: Math.random() * Math.PI * 2,
       baseSpeed: data.speed * 0.0001,
-      currentSpeed: data.speed * 0.0001,
-      distance: data.distance
+      distance: data.distance,
+      selfRotation: data.selfRotation
     };
     planets.push(planet);
     scene.add(planet);
@@ -115,17 +116,17 @@ function setupControls() {
 
   document.getElementById('reset').addEventListener('click', () => {
     timeScale = 1;
+    simulationTime = 0;
     planets.forEach(planet => {
-      planet.userData.angle = Math.random() * Math.PI * 2;
-      planet.userData.currentSpeed = planet.userData.baseSpeed;
+      planet.userData.initialAngle = Math.random() * Math.PI * 2;
     });
   });
 }
 
+// Speed changes are now applied in real-time via timeScale
+// No need to update individual planet speeds
 function updatePlanetSpeeds() {
-  planets.forEach(planet => {
-    planet.userData.currentSpeed = planet.userData.baseSpeed * timeScale;
-  });
+  // timeScale is used directly in animate loop
 }
 
 function onWindowResize() {
@@ -142,8 +143,11 @@ function animate(timestamp) {
   lastTimestamp = timestamp;
 
   if (deltaTime > 0 && deltaTime < 1000) {
+    // Accumulate simulation time with current timeScale
+    simulationTime += deltaTime * timeScale * 0.1;
+
     planets.forEach(planet => {
-      updatePlanetPosition(planet, deltaTime);
+      updatePlanetPosition(planet, simulationTime);
     });
   }
 

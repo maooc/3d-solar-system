@@ -1,9 +1,12 @@
-export function updatePlanetPosition(planet, deltaTime) {
-  planet.userData.angle += planet.userData.currentSpeed * deltaTime * 0.1;
+export function updatePlanetPosition(planet, simulationTime) {
+  // Calculate angle based on accumulated simulation time
+  // This ensures the planet stays on a perfect circular orbit
+  // regardless of speed changes
+  const angle = planet.userData.initialAngle + planet.userData.baseSpeed * simulationTime;
 
-  const x = Math.cos(planet.userData.angle) * planet.userData.distance;
-  const z = Math.sin(planet.userData.angle) * planet.userData.distance;
-  const y = Math.sin(planet.userData.angle * 3) * 2;
+  const x = Math.cos(angle) * planet.userData.distance;
+  const z = Math.sin(angle) * planet.userData.distance;
+  const y = Math.sin(angle * 3) * 2;
 
   planet.position.set(x, y, z);
 }
