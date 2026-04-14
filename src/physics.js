@@ -1,5 +1,10 @@
 export function updatePlanetPosition(planet, deltaTime) {
+  const maxAngle = Math.PI * 2;
   planet.userData.angle += planet.userData.currentSpeed * deltaTime * 0.1;
+  planet.userData.angle = planet.userData.angle % maxAngle;
+  if (planet.userData.angle < 0) {
+    planet.userData.angle += maxAngle;
+  }
 
   const x = Math.cos(planet.userData.angle) * planet.userData.distance;
   const z = Math.sin(planet.userData.angle) * planet.userData.distance;
